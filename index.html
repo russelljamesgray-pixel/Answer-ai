@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AnswerAI — Ask Anything</title>
+  <meta name="description" content="A smart AI website with chat, photo upload, and camera capture for fast answers." />
+  <style>
+    :root{
+      --bg:#07101e;
+      --panel:#0d1728;
+      --panel2:#111d33;
+      --text:#eef4ff;
+      --muted:#9eb0cc;
+      --line:rgba(255,255,255,.08);
+      --accent:#73e7ff;
+      --accent2:#9a86ff;
+      --good:#37e6a7;
+      --shadow:0 18px 60px rgba(0,0,0,.35);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:
+      radial-gradient(circle at top,#183058 0%,var(--bg) 42%,#050912 100%);color:var(--text)}
+    a{color:inherit;text-decoration:none}
+    .wrap{max-width:1200px;margin:0 auto;padding:22px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 0 24px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800}
+    .logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 28px rgba(115,231,255,.25)}
+    .nav{display:flex;gap:18px;color:var(--muted);font-size:14px;flex-wrap:wrap}
+    .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:center;padding:12px 0 24px}
+    .eyebrow{display:inline-flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);color:#cfe3ff;font-size:13px}
+    .dot{width:8px;height:8px;border-radius:999px;background:var(--good);box-shadow:0 0 14px var(--good)}
+    h1{font-size:clamp(42px,6vw,72px);line-height:1.02;letter-spacing:-.04em;margin:18px 0 14px}
+    .lead{font-size:18px;line-height:1.65;color:var(--muted);max-width:60ch}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+    .btn{border:none;border-radius:14px;padding:14px 18px;font-weight:700;cursor:pointer}
+    .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#07101e}
+    .btn.secondary{background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--line)}
+    .panel{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow)}
+    .chat{padding:18px;display:flex;flex-direction:column;gap:12px;min-height:460px}
+    .msg{padding:14px 15px;border-radius:16px;line-height:1.55;max-width:92%}
+    .msg.bot{background:rgba(255,255,255,.05);border:1px solid var(--line)}
+    .msg.user{align-self:flex-end;background:#163055;border:1px solid rgba(115,231,255,.16)}
+    .inputArea{margin-top:18px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:20px;padding:14px}
+    .row{display:flex;gap:10px;align-items:center}
+    input[type="text"]{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-size:16px}
+    input::placeholder{color:#7f93b0}
+    .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .chip{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#dbe8ff;font-size:13px;cursor:pointer}
+    .uploadPanel{margin-top:18px;padding:18px}
+    .uploadBox{border:1px dashed rgba(255,255,255,.18);border-radius:18px;padding:18px;background:rgba(255,255,255,.03)}
+    .uploadActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    input[type="file"]{display:none}
+    label.fileBtn{display:inline-flex;align-items:center;justify-content:center;padding:12px 15px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);cursor:pointer;font-weight:700}
+    .preview{display:none;margin-top:14px;max-width:100%;border-radius:16px;border:1px solid var(--line)}
+    .results{padding:18px}
+    .results h2,.section h2{margin:0 0 12px;font-size:24px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .card{padding:18px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+    .card p{margin:10px 0 0;color:var(--muted);line-height:1.6}
+    .section{padding:10px 0 34px}
+    .footer{color:var(--muted);font-size:14px;padding:26px 0 8px}
+    .small{color:var(--muted);font-size:13px;line-height:1.5}
+    @media (max-width: 960px){
+      .hero,.grid{grid-template-columns:1fr}
+      h1{font-size:46px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><div class="logo"></div><div>AnswerAI</div></div>
+      <div class="nav"><a href="#ask">Ask</a><a href="#photo">Photo</a><a href="#how">How it works</a></div>
+    </div>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> Smart answers for text and photos</div>
+        <h1>Ask anything, upload a photo, and get an AI answer.</h1>
+        <p class="lead">
+          A polished free-style AI assistant with chat, camera capture, image understanding, and smart follow-up prompts.
+          Built to feel fast, useful, and modern.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="#ask">Start asking</a>
+          <a class="btn secondary" href="#photo">Upload a photo</a>
+        </div>
+      </div>
+
+      <div class="panel chat" id="ask">
+        <div class="msg bot"><strong>Assistant:</strong> Ask me a question or upload a photo. I’ll respond with a clear answer, steps, and follow-up ideas.</div>
+        <div class="msg user">What is this document asking me to do?</div>
+        <div class="msg bot">I can read the text from your photo, summarize the task, and break it into steps.</div>
+        <div class="msg user">Can you help with homework too?</div>
+        <div class="msg bot">Yes. I can explain, summarize, brainstorm, and help you solve problems step by step.</div>
+
+        <div class="inputArea">
+          <div class="row">
+            <input type="text" id="question" placeholder="Type your question here..." />
+            <button class="btn primary" onclick="submitQuestion()">Ask</button>
+          </div>
+          <div class="chips">
+            <div class="chip" onclick="fillChip('Explain this image')">Explain this image</div>
+            <div class="chip" onclick="fillChip('Solve this problem step by step')">Solve step by step</div>
+            <div class="chip" onclick="fillChip('Summarize this for me')">Summarize</div>
+            <div class="chip" onclick="fillChip('What should I do next?')">Next steps</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel uploadPanel" id="photo">
+      <div class="uploadBox">
+        <h2>Photo input</h2>
+        <p class="small">Upload an image or open the camera on mobile to let the AI read, interpret, and answer based on what it sees.</p>
+        <div class="uploadActions">
+          <label class="fileBtn" for="imageUpload">Upload photo</label>
+          <label class="fileBtn" for="cameraInput">Take photo</label>
+          <input id="imageUpload" type="file" accept="image/*" />
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" />
+        </div>
+        <img id="preview" class="preview" alt="Preview" />
+        <p class="small" id="fileName">No file selected yet.</p>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <h2>How it works</h2>
+      <div class="grid">
+        <div class="card"><strong>1. Ask</strong><p>Type any question in plain language and get a smart response.</p></div>
+        <div class="card"><strong>2. Upload</strong><p>Send a photo, screenshot, worksheet, note, or document image.</p></div>
+        <div class="card"><strong>3. Answer</strong><p>Use a vision model and OCR to interpret the image and generate a response.</p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Smart experience</h2>
+      <div class="grid">
+        <div class="card"><strong>AI chat</strong><p>Natural language questions with follow-up suggestions and polished answer formatting.</p></div>
+        <div class="card"><strong>Image understanding</strong><p>Designed for screenshots, notes, diagrams, homework, and everyday photos.</p></div>
+        <div class="card"><strong>Mobile ready</strong><p>Uses standard file input plus camera capture for easy phone use.</p></div>
+      </div>
+    </section>
+
+    <div class="footer">AnswerAI — a free-style AI assistant concept with chat and photo input.</div>
+  </div>
+
+  <script>
+    const preview = document.getElementById('preview');
+    const fileName = document.getElementById('fileName');
+
+    function handleFile(input){
+      const file = input.files && input.files[0];
+      if(!file) return;
+      fileName.textContent = file.name;
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = 'block';
+    }
+
+    document.getElementById('imageUpload').addEventListener('change', e => handleFile(e.target));
+    document.getElementById('cameraInput').addEventListener('change', e => handleFile(e.target));
+
+    function fillChip(text){
+      document.getElementById('question').value = text;
+    }
+
+    function submitQuestion(){
+      const q = document.getElementById('question').value.trim();
+      if(!q) return;
+      alert('Hook this question up to your AI backend: ' + q);
+    }
+  </script>
+</body>
+</html>
